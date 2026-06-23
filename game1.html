@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="<head><html lang="zh-Hant">
+<meta charset="UTF-8">
+<title>解構行為大挑戰</title>
+
+<style>
+  body {
+    font-family: Arial;
+    background: #f0f6ff;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  button {
+    margin: 5px;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #4da3ff;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background: #2f7dd4;
+  }
+
+  .characters {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 10px;
+  }
+
+  .char img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+  }
+</style>
+
+</head>
+
+<body>
+
+<div class="characters">
+  <div class="char">
+    <img src="https://i.imgur.com/mEsQz2N.png">
+    <div>家長</div>
+  </div>
+  <div class="char">
+    <img src="https://i.imgur.com/BjTBtiE.jpeg">
+    <div>小明</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 id="title"></h2>
+  <img id="image">
+  <p id="text"></p>
+  <div id="choices"></div>
+</div>
+
+<script>
+const scenes = {
+
+start: {
+  title: "刷牙大作戰",
+  text: "你在早上叫小明起床，要求他自己去刷牙，但小明一直拖延...",
+  img: "https://i.imgur.com/BjTBtiE.jpeg",
+  choices: [
+    ["A 預告時間","A1"],
+    ["B 設定獎勵計劃","B1"],
+    ["C 一直催促","C1"],
+    ["D 責罵小明","D1"],
+    ["E 幫他刷牙","E1"],
+    ["F 詢問原因","F1"]
+  ]
+},
+
+A1:{text:"小明偶而能在限時內完成，但亦會出現拖延狀況。",img:"https://i.imgur.com/OAQNiGn.jpeg",back:"start"},
+B1:{text:"獎勵計劃有時有效，但仍會出現拖延狀況。",img:"https://i.imgur.com/GQbtDdi.jpeg",back:"start"},
+C1:{text:"小明仍然經常出現拖延狀況。",img:"https://i.imgur.com/BjTBtiE.jpeg",back:"start"},
+D1:{text:"小明因而大哭，雖然完成刷牙，但心情十分低落。同時仍然經常出現拖延狀況。",img:"https://i.imgur.com/qL58oP5.jpeg",back:"start"},
+E1:{text:"小明有點抗拒，但亦有完成刷牙。同時每日重覆等待你的協助。",img:"https://i.imgur.com/rOqx1ob.jpeg",back:"start"},
+F1:{text:"小明表達自己討厭刷牙，但無法解釋為什麼討厭，只說覺得不舒服。",img:"https://i.imgur.com/dYpEZYa.jpeg",next:"level11"},
+
+level11:{
+  title:"深入了解",
+  text:"當你發現小明討厭刷牙後，你會?",
+  img:"Game1.png",
+  choices:[
+    ["A 預告時間","A2"],
+    ["B 設定獎勵","B2"],
+    ["C 一直催促","C2"],
+    ["D 責罵小明","D2"],
+    ["E 幫他刷牙","E2"],
+    ["F 觀察他刷牙","observe"]
+  ]
+},
+
+A2:{text:"小明偶而能在限時內完成，但亦會出現拖延狀況。",img:"https://i.imgur.com/OAQNiGn.jpeg",back:"level11"},
+B2:{text:"獎勵計劃有時有效，但仍會出現拖延狀況。",img:"https://i.imgur.com/GQbtDdi.jpeg",back:"level11"},
+C2:{text:"小明仍然經常出現拖延狀況。",img:"https://i.imgur.com/BjTBtiE.jpeg",back:"level11"},
+D2:{text:"小明因而大哭，雖然完成刷牙，但心情十分低落。同時仍然經常出現拖延狀況。",img:"https://i.imgur.com/qL58oP5.jpeg",back:"level11"},
+E2:{text:"小明有點抗拒，但亦有完成刷牙。同時每日重覆等待你的協助。",img:"https://i.imgur.com/rOqx1ob.jpeg",back:"level11"},
+
+observe:{
+  text:"你發現小明刷牙馬虎，不太願意讓牙刷觸碰到口腔。",
+  img:"https://i.imgur.com/KzE8MlZ.jpeg",
+  next:"end"
+},
+
+end:{
+  title:"Mission Complete",
+  text:"你發現小明口腔較敏感，對目前的牙刷十分抗拒，故決定為小明更換牙刷。小明同時亦開始接受口肌按摩和訓練觸感和本體感，在接受訓練一段時間及更換牙刷後，小明自行刷牙的動機提升。",
+  img:"https://i.imgur.com/HWsQHKY.jpeg",
+  restart:true
+}
+
+};
+
+let current = "start";
+
+function render(){
+  let s = scenes[current];
+
+  document.getElementById("title").innerText = s.title || "";
+  document.getElementById("text").innerText = s.text;
+  document.getElementById("image").src = s.img;
+
+  let cdiv = document.getElementById("choices");
+  cdiv.innerHTML = "";
+
+  if(s.choices){
+    s.choices.forEach(c=>{
+      let btn = document.createElement("button");
+      btn.innerText = c[0];
+      btn.onclick = ()=>{ current = c[1]; render(); }
+      cdiv.appendChild(btn);
+    });
+  }
+
+  if(s.back){
+    let btn = document.createElement("button");
+    btn.innerText = "返回";
+    btn.onclick = ()=>{ current = s.back; render(); }
+    cdiv.appendChild(btn);
+  }
+
+  if(s.next){
+    let btn = document.createElement("button");
+    btn.innerText = "下一步";
+    btn.onclick = ()=>{ current = s.next; render(); }
+    cdiv.appendChild(btn);
+  }
+
+  if(s.restart){
+    let btn = document.createElement("button");
+    btn.innerText = "重新開始";
+    btn.onclick = ()=>{ current = "start"; render(); }
+    cdiv.appendChild(btn);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
